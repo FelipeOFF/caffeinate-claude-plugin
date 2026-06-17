@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "caffeinate",
+  "description": "Keep your Mac awake while Claude Code works. Sleeps normally again when it stops.",
+  "owner": {
+    "name": "Felipe Oliveira",
+    "url": "https://github.com/FelipeOFF"
+  },
+  "plugins": [
+    {
+      "name": "caffeinate",
+      "description": "Keeps the Mac display awake while Claude Code is processing; releases it the moment Claude stops.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
