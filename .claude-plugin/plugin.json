@@ -1,7 +1,7 @@
 {
   "name": "caffeinate",
   "description": "Keeps your Mac's display awake while Claude Code is working, and lets it sleep normally again the moment Claude stops.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "Felipe Oliveira",
     "url": "https://github.com/FelipeOFF"

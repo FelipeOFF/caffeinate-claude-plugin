@@ -25,13 +25,33 @@ The plugin registers three hooks (see [`.claude-plugin/plugin.json`](.claude-plu
 | Hook | When it fires | What it does |
 | --- | --- | --- |
 | `UserPromptSubmit` | You send a prompt | Starts `caffeinate -di` in the background |
-| `Stop` | Claude finishes responding | Kills the `caffeinate` it started |
+| `Stop` | Claude finishes responding | Kills the `caffeinate` it started — unless background work is still running |
 | `SessionEnd` | The session closes | Safety net — kills any leftover `caffeinate` |
 
 The flags:
 
 - **`-d`** — prevent the **display** from sleeping (this is the "screen stays on" part)
 - **`-i`** — prevent **idle** system sleep
+
+### Background work keeps it awake
+
+`Stop` fires the moment the main agent yields its turn — which happens *while*
+subagents, workflows, and background shells are still running. Releasing the display
+there would put the Mac to sleep mid-task, which is exactly when you walked away.
+
+So `Stop` reads the `background_tasks` list Claude Code sends in the hook payload:
+
+```json
+"background_tasks": [
+  { "id": "w5a1ll2ir", "type": "workflow", "status": "running", "name": "ping" }
+]
+```
+
+A non-empty list means work is still in flight, and the plugin leaves `caffeinate`
+alone. The harness fires another `Stop` once that work finishes — that one sees an
+empty list and releases the display. Covers all three task types (`subagent`,
+`workflow`, `shell`) without caring which. `SessionEnd` carries no `background_tasks`
+at all, so it always releases: the safety net if a final `Stop` never arrives.
 
 ### Per-session, not global
 
@@ -76,7 +96,14 @@ pgrep -l caffeinate
 ```
 
 You should see one (or more) `caffeinate` processes. Once Claude stops responding,
-run it again — they're gone.
+run it again — they're gone. Launch a workflow or a background subagent and the
+processes stay up until that work finishes, not just until Claude's reply lands.
+
+The scripts also ship a self-check:
+
+```bash
+bash scripts/test-caffeinate.sh
+```
 
 ---
 
